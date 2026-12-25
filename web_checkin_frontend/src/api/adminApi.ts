@@ -85,6 +85,13 @@ export async function changeUserRoleApi(
   return response.data;
 }
 
+export async function changeUserNameApi(userId: number, full_name: string) {
+  const response = await apiClient.patch(`/admin/users/${userId}/name`, {
+    full_name,
+  });
+  return response.data;
+}
+
 export async function changeUserStatusApi(userId: number, status: string) {
   const response = await apiClient.patch(`/admin/users/${userId}/status`, {
     status,

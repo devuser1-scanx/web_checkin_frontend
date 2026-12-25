@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  changeUserNameApi,
   changeUserRoleApi,
   changeUserStatusApi,
   createUserApi,
@@ -31,6 +32,14 @@ type PasswordModalState = {
   userId: number | null;
   username: string;
   password: string;
+};
+
+type NameModalState = {
+  open: boolean;
+  userId: number | null;
+  username: string;
+  fullName: string;
+  originalName: string;
 };
 
 type RemoveModalState = {
@@ -66,6 +75,14 @@ export default function UsersPage() {
     userId: null,
     username: "",
     password: "",
+  });
+
+  const [nameModal, setNameModal] = useState<NameModalState>({
+    open: false,
+    userId: null,
+    username: "",
+    fullName: "",
+    originalName: "",
   });
 
   const [removeModal, setRemoveModal] = useState<RemoveModalState>({
@@ -203,6 +220,57 @@ export default function UsersPage() {
     }
   }
 
+  function openNameModal(userId: number, username: string, fullName: string) {
+    setNameModal({
+      open: true,
+      userId,
+      username,
+      fullName,
+      originalName: fullName,
+    });
+  }
+
+  function closeNameModal() {
+    setNameModal({
+      open: false,
+      userId: null,
+      username: "",
+      fullName: "",
+      originalName: "",
+    });
+  }
+
+  async function handleSaveName() {
+    const newName = nameModal.fullName.trim().replace(/\s+/g, " ");
+
+    if (!nameModal.userId || !newName) {
+      showAlert("Name Required", "Please enter a full name.", "error");
+      return;
+    }
+
+    if (newName === nameModal.originalName) {
+      closeNameModal();
+      return;
+    }
+
+    try {
+      setActionMessage("Updating name...");
+
+      await changeUserNameApi(nameModal.userId, newName);
+
+      closeNameModal();
+      await loadUsers();
+
+      showAlert("Name Updated", "User name updated successfully.", "success");
+    } catch (error: any) {
+      console.error(error);
+
+      showAlert("Name Update Failed", getApiErrorMessage(error), "error");
+    } finally {
+      setActionMessage("");
+    }
+  }
+
   function openPasswordModal(userId: number, username: string) {
     setPasswordModal({
       open: true,
@@ -311,6 +379,39 @@ export default function UsersPage() {
             <p className="text-sm text-scanx-muted">
               Please do not close or refresh this page.
             </p>
+          </div>
+        </Modal>
+      )}
+
+      {nameModal.open && (
+        <Modal title="Edit Name" onClose={closeNameModal}>
+          <p className="mb-4 text-sm text-scanx-muted">
+            Change the full name for{" "}
+            <span className="font-semibold text-scanx-dark">
+              {nameModal.username}
+            </span>
+            . The username will not change.
+          </p>
+
+          <Input
+            label="Full Name"
+            value={nameModal.fullName}
+            required
+            placeholder="Enter full name"
+            onChange={(value) =>
+              setNameModal((prev) => ({
+                ...prev,
+                fullName: value,
+              }))
+            }
+          />
+
+          <div className="mt-4 flex justify-end gap-3">
+            <Button variant="secondary" onClick={closeNameModal}>
+              Cancel
+            </Button>
+
+            <Button onClick={handleSaveName}>Save</Button>
           </div>
         </Modal>
       )}
@@ -504,7 +605,35 @@ export default function UsersPage() {
               ) : (
                 users.map((user) => (
                   <tr key={user.id}>
-                    <td className="table-cell">{user.full_name}</td>
+                    <td className="table-cell">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          title="Edit name"
+                          aria-label={`Edit name of ${user.username}`}
+                          onClick={() =>
+                            openNameModal(user.id, user.username, user.full_name)
+                          }
+                          className="rounded-md p-1 text-scanx-muted hover:bg-scanx-cream hover:text-scanx-dark"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="h-4 w-4"
+                          >
+                            <path d="M12 20h9" />
+                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+                          </svg>
+                        </button>
+
+                        <span>{user.full_name}</span>
+                      </div>
+                    </td>
 
                     <td className="table-cell">{user.username}</td>
 
