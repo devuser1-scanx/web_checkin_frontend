@@ -89,7 +89,7 @@ export default function AdminDashboardPage() {
                     <td className="table-cell">{item.staff_name}</td>
                     <td className="table-cell">{item.username}</td>
                     <td className="table-cell">
-                      {formatDateTime(item.check_in_at_utc)}
+                      {formatDateTime(item.check_in_at_utc, item.display_timezone)}
                     </td>
                   </tr>
                 ))

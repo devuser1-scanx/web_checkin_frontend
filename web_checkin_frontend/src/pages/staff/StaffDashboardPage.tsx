@@ -6,14 +6,18 @@ import {
   type AttendanceStatus,
 } from "../../api/staffApi";
 import Button from "../../components/common/Button";
-import { getChicagoNow, formatDateTime } from "../../utils/time";
+import {
+  getLocalNow,
+  getBrowserTimeZone,
+  formatDateTime,
+} from "../../utils/time";
 import { useAuth } from "../../context/AuthContext";
 
 export default function StaffDashboardPage() {
   const { user } = useAuth();
 
   const [status, setStatus] = useState<AttendanceStatus | null>(null);
-  const [now, setNow] = useState(getChicagoNow());
+  const [now, setNow] = useState(getLocalNow());
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -34,7 +38,7 @@ export default function StaffDashboardPage() {
     loadStatus();
 
     const timer = setInterval(() => {
-      setNow(getChicagoNow());
+      setNow(getLocalNow());
     }, 1000);
 
     return () => clearInterval(timer);
@@ -88,7 +92,7 @@ export default function StaffDashboardPage() {
         </h1>
 
         <p className="mt-2 text-center text-sm text-scanx-muted">
-          Dallas/Fairview time: {now}
+          Your local time ({getBrowserTimeZone()}): {now}
         </p>
 
         <div
@@ -110,7 +114,7 @@ export default function StaffDashboardPage() {
 
           {isCheckedIn && (
             <p className="mt-4 text-sm text-scanx-muted">
-              Checked in at: {formatDateTime(status?.check_in_at_utc)}
+              Checked in at: {formatDateTime(status?.check_in_at_utc, status?.display_timezone)}
             </p>
           )}
         </div>

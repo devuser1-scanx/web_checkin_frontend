@@ -160,10 +160,10 @@ export default function AttendancePage() {
                     <td className="table-cell">{record.staff_name}</td>
                     <td className="table-cell">{record.username}</td>
                     <td className="table-cell">
-                      {formatDateTime(record.check_in_at_utc)}
+                      {formatDateTime(record.check_in_at_utc, record.display_timezone)}
                     </td>
                     <td className="table-cell">
-                      {formatDateTime(record.check_out_at_utc)}
+                      {formatDateTime(record.check_out_at_utc, record.display_timezone)}
                     </td>
                     <td className="table-cell">
                       {formatMinutes(record.total_minutes)}

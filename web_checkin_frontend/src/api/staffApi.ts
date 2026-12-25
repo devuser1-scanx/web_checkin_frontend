@@ -1,4 +1,5 @@
 import { apiClient } from "./apiClient";
+import { getBrowserTimeZone } from "../utils/time";
 
 export type AttendanceStatus = {
   is_checked_in: boolean;
@@ -23,11 +24,15 @@ export async function getStaffStatusApi() {
 }
 
 export async function checkInApi() {
-  const response = await apiClient.post<AttendanceSession>("/staff/check-in");
+  const response = await apiClient.post<AttendanceSession>("/staff/check-in", {
+    timezone: getBrowserTimeZone(),
+  });
   return response.data;
 }
 
 export async function checkOutApi() {
-  const response = await apiClient.post<AttendanceSession>("/staff/check-out");
+  const response = await apiClient.post<AttendanceSession>("/staff/check-out", {
+    timezone: getBrowserTimeZone(),
+  });
   return response.data;
 }
